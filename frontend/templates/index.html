@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>ResumePilot AI</title>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+background:#eef2f7;
+margin:0;
+padding:40px;
+}
+
+.container{
+
+max-width:900px;
+margin:auto;
+background:white;
+padding:35px;
+border-radius:20px;
+box-shadow:0 0 25px rgba(0,0,0,.1);
+
+}
+
+h1{
+
+text-align:center;
+color:#1d3557;
+margin-bottom:5px;
+
+}
+
+.subtitle{
+
+text-align:center;
+color:gray;
+margin-bottom:30px;
+
+}
+
+h3{
+
+color:#1d3557;
+
+}
+
+textarea{
+
+width:100%;
+height:150px;
+padding:15px;
+font-size:15px;
+border-radius:10px;
+border:1px solid #ddd;
+margin-bottom:20px;
+resize:none;
+
+}
+
+.buttons{
+
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-bottom:20px;
+
+}
+
+button{
+
+padding:12px 18px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-size:14px;
+
+}
+
+button:hover{
+
+transform:scale(1.03);
+
+}
+
+#output{
+
+margin-top:20px;
+padding:20px;
+background:#f7f7f7;
+border-radius:10px;
+border-left:5px solid #1d3557;
+min-height:100px;
+white-space:pre-wrap;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>ResumePilot AI</h1>
+
+<p class="subtitle">
+AI Resume Analyzer + ATS Optimizer
+</p>
+
+<h3>Resume</h3>
+
+<textarea
+id="resume"
+placeholder="Paste your resume here...">
+</textarea>
+
+<h3>Job Description</h3>
+
+<textarea
+id="job"
+placeholder="Paste job description here...">
+</textarea>
+
+<button onclick="analyze()">
+Analyze Resume
+<div class="buttons">
+
+<button onclick="analyze()">
+Analyze Resume
+</button>
+
+<button onclick="matchResume()">
+Match Job
+</button>
+
+<button onclick="coverLetter()">
+Generate Cover Letter
+</button>
+
+<button onclick="downloadPDF()">
+Download PDF
+</button>
+
+<button onclick="checkATS()">
+ATS Checker
+</button>
+
+</div>
+
+<div id="output">
+Resume analysis appears here...
+</div>
+
+
+
+</div>
+<script>
+
+async function analyze(){
+
+let resume=document.getElementById("resume").value
+
+document.getElementById("output").innerHTML="Analyzing..."
+
+let response=await fetch("/analyze",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({resume:resume})
+})
+
+let data=await response.json()
+
+document.getElementById("output").innerHTML=data.reply
+}
+
+
+async function matchResume(){
+
+let resume=document.getElementById("resume").value
+let job=document.getElementById("job").value
+
+document.getElementById("output").innerHTML="Matching..."
+
+let response=await fetch("/match",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+resume:resume,
+job:job
+})
+})
+
+let data=await response.json()
+
+document.getElementById("output").innerHTML=data.reply
+}
+
+
+async function coverLetter(){
+
+let resume=document.getElementById("resume").value
+let job=document.getElementById("job").value
+
+document.getElementById("output").innerHTML="Generating..."
+
+let response=await fetch("/cover",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+resume:resume,
+job:job
+})
+})
+
+let data=await response.json()
+
+document.getElementById("output").innerHTML=data.reply
+}
+async function checkATS(){
+
+let resume=document.getElementById(
+"resume"
+).value
+
+let job=document.getElementById(
+"job"
+).value
+
+document.getElementById(
+"output"
+).innerHTML="Checking ATS..."
+
+let response=await fetch(
+"/ats",
+{
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+resume:resume,
+job:job
+})
+
+})
+
+let data=await response.json()
+
+document.getElementById(
+"output"
+).innerHTML=data.reply
+
+}
+
+async function downloadPDF(){
+
+
+
+let text=document.getElementById("output").innerText
+
+let response=await fetch("/download",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+text:text
+})
+})
+
+let blob=await response.blob()
+
+let url=window.URL.createObjectURL(blob)
+
+let a=document.createElement("a")
+
+a.href=url
+a.download="cover_letter.pdf"
+
+document.body.appendChild(a)
+
+a.click()
+
+document.body.removeChild(a)
+
+}
+
+</script>
+</body>
+</html>
